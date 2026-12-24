@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NetLogger.App/NetLogger.App.csproj" />
+    <Project Path="src/NetLogger.Capture/NetLogger.Capture.csproj" />
+    <Project Path="src/NetLogger.Core/NetLogger.Core.csproj" />
+    <Project Path="src/NetLogger.Storage/NetLogger.Storage.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NetLogger.Tests/NetLogger.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,164 @@
+<Window x:Class="NetLogger.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="NetLogger" Width="1480" Height="820" MinWidth="900" MinHeight="480"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style x:Key="Numeric" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="4,0" />
+        </Style>
+        <Style x:Key="Cell" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="12">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Экспорт в CSV" Command="{Binding ExportCommand}" Margin="0,0,8,0" />
+                <Button Content="Очистить историю…" Command="{Binding ClearHistoryCommand}" Margin="0,0,8,0" />
+                <Button Content="Вайтлист" Command="{Binding OpenWhitelistCommand}" Margin="0,0,8,0" />
+                <Button Content="Настройки" Command="{Binding OpenSettingsCommand}" />
+            </StackPanel>
+            <Button Content="{Binding RecordButtonText}" Command="{Binding ToggleRecordingCommand}" MinWidth="150" />
+            <TextBlock Text="{Binding RecordStateText}" VerticalAlignment="Center" Margin="12,0" />
+        </DockPanel>
+
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+            <StackPanel Margin="0,0,8,8" Width="165">
+                <TextBlock Text="Показать" Margin="0,0,0,4" />
+                <ComboBox ItemsSource="{Binding ViewOptions}" SelectedIndex="{Binding ViewIndex}" />
+            </StackPanel>
+            <StackPanel Margin="0,0,8,8" Width="230">
+                <TextBlock Text="Домен, процесс, IP, издатель" Margin="0,0,0,4" />
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+            <StackPanel Margin="0,0,8,8" Width="150">
+                <TextBlock Margin="0,0,0,4">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Text" Value="Порты (443, 8000-9000)" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsPortInvalid}" Value="True">
+                                    <Setter Property="Text" Value="Неверный формат" />
+                                    <Setter Property="Foreground" Value="#D13438" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+            <StackPanel Margin="0,0,8,8" Width="120">
+                <TextBlock Text="Протокол" Margin="0,0,0,4" />
+                <ComboBox ItemsSource="{Binding ProtocolOptions}" SelectedIndex="{Binding ProtocolIndex}" />
+            </StackPanel>
+            <StackPanel Margin="0,0,8,8" Width="150">
+                <TextBlock Text="Шифрование" Margin="0,0,0,4" />
+                <ComboBox ItemsSource="{Binding SecurityOptions}" SelectedIndex="{Binding SecurityIndex}" />
+            </StackPanel>
+            <StackPanel Margin="0,0,8,8" Width="190">
+                <TextBlock Text="Сертификат" Margin="0,0,0,4" />
+                <ComboBox ItemsSource="{Binding CertificateOptions}" SelectedIndex="{Binding CertificateIndex}" />
+            </StackPanel>
+            <StackPanel Margin="0,0,8,8">
+                <TextBlock Text="Период записи" Margin="0,0,0,4" />
+                <StackPanel Orientation="Horizontal">
+                    <ComboBox ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession}" Width="280" />
+                    <Button Content="Удалить период" Command="{Binding DeleteSessionCommand}" Margin="4,0,0,0" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Margin="0,0,8,8">
+                <TextBlock Text="Даты: с и по" Margin="0,0,0,4" />
+                <StackPanel Orientation="Horizontal">
+                    <DatePicker SelectedDate="{Binding FromDate}" Width="135" Margin="0,0,4,0" />
+                    <DatePicker SelectedDate="{Binding ToDate}" Width="135" />
+                </StackPanel>
+            </StackPanel>
+            <CheckBox Content="Только без домена" IsChecked="{Binding OnlyWithoutDomain}" VerticalAlignment="Bottom" Margin="0,0,8,8" />
+            <Button Content="Сбросить фильтры" Command="{Binding ResetFiltersCommand}" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+        </WrapPanel>
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding StorageStatus}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Status}" VerticalAlignment="Center" />
+            <Button Content="Загрузить ещё" Command="{Binding LoadMoreCommand}" Margin="12,0"
+                    Visibility="{Binding HasMore, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Text="{Binding Warning}" Foreground="#C77700" TextTrimming="CharacterEllipsis"
+                       ToolTip="{Binding Warning}" VerticalAlignment="Center" Margin="12,0" />
+        </DockPanel>
+
+        <Border DockPanel.Dock="Bottom" Padding="4,8,4,0" MinHeight="64">
+            <TextBlock Text="{Binding SelectedRow.Details, FallbackValue='Выберите строку, чтобы увидеть причины оценки и сертификат. Правая кнопка мыши добавляет в вайтлист.'}"
+                       TextWrapping="Wrap" />
+        </Border>
+
+        <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" SelectionMode="Single" AutoGenerateColumns="False" IsReadOnly="True"
+                  CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                  EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling" RowHeight="30">
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Доверять домену" Command="{Binding TrustDomainCommand}" />
+                    <MenuItem Header="Доверять программе" Command="{Binding TrustProgramCommand}" />
+                    <MenuItem Header="Доверять издателю сертификата" Command="{Binding TrustIssuerCommand}" />
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Время" Binding="{Binding StartedAt, StringFormat='dd.MM HH:mm:ss'}" Width="115" ElementStyle="{StaticResource Cell}" />
+                <DataGridTemplateColumn Header="Риск" SortMemberPath="RiskOrder" Width="120">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding RiskText}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Cell}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding RiskLevel}" Value="Attention">
+                                                <Setter Property="Foreground" Value="#C77700" />
+                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RiskLevel}" Value="High">
+                                                <Setter Property="Foreground" Value="#D13438" />
+                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                            </DataTrigger>
+                                            <!-- На фоне выделения цвет риска не читается -->
+                                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                                                <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridCell}}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Процесс" SortMemberPath="Process" Width="140">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Process}" ToolTip="{Binding ProcessHint}" Style="{StaticResource Cell}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Домен" SortMemberPath="Domain" Width="*" MinWidth="160">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Domain}" ToolTip="{Binding DomainHint}" Style="{StaticResource Cell}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="IP" Binding="{Binding RemoteAddress}" Width="135" ElementStyle="{StaticResource Cell}" />
+                <DataGridTextColumn Header="Порт" Binding="{Binding RemotePort}" Width="70" ElementStyle="{StaticResource Numeric}" />
+                <DataGridTextColumn Header="Протокол" Binding="{Binding Protocol}" Width="98" ElementStyle="{StaticResource Cell}" />
+                <DataGridTextColumn Header="Шифрование" Binding="{Binding Security}" Width="125" ElementStyle="{StaticResource Cell}" />
+                <DataGridTextColumn Header="Издатель" Binding="{Binding Issuer}" Width="130" ElementStyle="{StaticResource Cell}" />
+                <DataGridTextColumn Header="Направление" Binding="{Binding Direction}" Width="125" ElementStyle="{StaticResource Cell}" />
+                <DataGridTextColumn Header="Отправлено" Binding="{Binding SentText}" SortMemberPath="Sent" Width="118" ElementStyle="{StaticResource Numeric}" />
+                <DataGridTextColumn Header="Получено" Binding="{Binding ReceivedText}" SortMemberPath="Received" Width="100" ElementStyle="{StaticResource Numeric}" />
+                <DataGridTextColumn Header="Состояние" Binding="{Binding State}" Width="100" ElementStyle="{StaticResource Cell}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

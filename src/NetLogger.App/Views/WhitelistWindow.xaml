@@ -1,0 +1,27 @@
+<Window x:Class="NetLogger.App.Views.WhitelistWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Вайтлист" Width="640" Height="520" MinWidth="480" MinHeight="360"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <DockPanel Margin="20">
+        <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,12"
+                   Text="Домен действует вместе с поддоменами. Программу надёжнее указывать полным путём: одно имя файла может подделать любая другая." />
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <ComboBox ItemsSource="{Binding KindOptions}" SelectedIndex="{Binding KindIndex}" Width="130" Margin="0,0,8,0" />
+            <Button DockPanel.Dock="Right" Content="Добавить" Command="{Binding AddCommand}" IsDefault="True" Margin="8,0,0,0" />
+            <TextBox Text="{Binding Pattern, UpdateSourceTrigger=PropertyChanged}" />
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <Button DockPanel.Dock="Right" Content="Отмена" IsCancel="True" />
+            <Button DockPanel.Dock="Right" Content="Сохранить" Click="OnSave" Margin="0,0,8,0" />
+            <Button Content="Удалить выбранное" Command="{Binding RemoveCommand}" HorizontalAlignment="Left" />
+        </DockPanel>
+        <DataGrid ItemsSource="{Binding Rules}" SelectedItem="{Binding Selected}" SelectionMode="Single" AutoGenerateColumns="False"
+                  IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Тип" Binding="{Binding Kind}" Width="120" />
+                <DataGridTextColumn Header="Значение" Binding="{Binding Pattern}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>
